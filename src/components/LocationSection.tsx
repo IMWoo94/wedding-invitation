@@ -6,6 +6,11 @@ import { Section } from './Section'
 
 const venueMapSrc = `${import.meta.env.BASE_URL}${invitation.event.venueMapImage}`
 
+// Each part stays whole, so a narrow screen wraps between parts, never mid-word.
+const venueNameLines = invitation.event.venueNameParts.map((part) => (
+  <span key={part} className="inline-block">{part}</span>
+))
+
 export function LocationSection() {
   const { event } = invitation
   const [copyLabel, setCopyLabel] = useState('주소 복사')
@@ -28,12 +33,12 @@ export function LocationSection() {
         <div className="flex h-56 items-center justify-center bg-[#272729] px-6 text-white">
           <div className="text-center">
             <p className="text-sm uppercase tracking-[0.28em] text-[#cccccc]">Wedding Venue</p>
-            <p className="mt-3 text-3xl font-semibold tracking-[-0.04em]">{event.venueName}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-[-0.04em]">{venueNameLines}</p>
             <p className="mt-2 text-lg text-[#f5f5f7]">{event.venueHall}</p>
           </div>
         </div>
         <div className="p-6">
-          <p className="mb-2 text-xl font-semibold tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">{event.venueName}</p>
+          <p className="mb-2 text-xl font-semibold tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">{venueNameLines}</p>
           <dl className="grid gap-3">
             <div>
               <dt className="apple-caption">일시</dt>
@@ -76,7 +81,7 @@ export function LocationSection() {
             onClick={() => setIsMapExpanded((expanded) => !expanded)}
           >
             <span>
-              <span className="block text-[15px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">M스타하우스 약도</span>
+              <span className="block text-[15px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">대구M스타하우스 약도</span>
               <span className="apple-caption mt-1 block">필요하실 때 펼쳐서 확인해 주세요.</span>
             </span>
             <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-[#0066cc] dark:text-[#409cff]">
@@ -87,14 +92,14 @@ export function LocationSection() {
           {isMapExpanded ? (
             <div id="venue-map-panel" className="mt-4">
               <a
-                aria-label="M스타하우스 약도 이미지 새 창에서 보기"
+                aria-label="대구M스타하우스 약도 이미지 새 창에서 보기"
                 className="block overflow-hidden rounded-[18px] border border-[#e0e0e0] bg-white dark:border-[#3a3a3c]"
                 href={venueMapSrc}
                 target="_blank"
                 rel="noreferrer"
               >
                 <img
-                  alt="M스타하우스 웨딩&컨벤션 약도와 교통 안내"
+                  alt="대구M스타하우스 웨딩&컨벤션 약도와 교통 안내"
                   className="h-auto w-full"
                   loading="lazy"
                   src={venueMapSrc}

@@ -66,6 +66,9 @@ const coupleNames = {
   bride: '백누리',
 } as const
 
+// Shown on one line when it fits; a narrow screen breaks only between the parts.
+const venueNameParts = ['대구M스타하우스', '웨딩&컨벤션'] as const
+
 function contactsFor(side: 'groom' | 'bride'): ContactPerson[] {
   const roleLabel = side === 'groom' ? '신랑' : '신부'
   const listed = (sensitive.contacts ?? [])
@@ -117,7 +120,8 @@ export const invitation = {
   event: {
     dateText: '2027.01.31',
     timeText: '일요일 오후 2시 30분',
-    venueName: 'M스타하우스웨딩&컨벤션',
+    venueName: venueNameParts.join(''),
+    venueNameParts,
     venueHall: '2층 모닝스타홀',
     venueAddress: '대구 동구 동촌로 316',
     transitText: '1호선 방촌역 3번 출구 도보 5분',
