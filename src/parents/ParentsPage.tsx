@@ -18,20 +18,21 @@ const [year, month, day] = event.dateText.split('.').map(Number)
 type Card = { label: string; name: string; phone?: string; account?: AccountEntry }
 
 // Each side: the parents (phone + account), then the groom or bride (account only).
-const cards: Card[] = (['groom', 'bride'] as const).flatMap((side) => {
+const sides = (['groom', 'bride'] as const).map((side) => {
   const sideLabel = side === 'groom' ? '신랑' : '신부'
   const accounts = invitation.accounts[side]
-  const parentCards = invitation.contacts[side]
+  const cards: Card[] = invitation.contacts[side]
     .filter((person) => person.relation !== sideLabel)
     .map((person) => ({
-      label: `${sideLabel} 측 ${person.relation}`,
+      label: person.relation,
       name: person.name,
       phone: person.phone,
       account: accounts.find((account) => account.relation === person.relation || account.holder === person.name),
     }))
   const own = accounts.find((account) => account.relation === sideLabel)
-  return own ? [...parentCards, { label: sideLabel, name: couple[side].fullName, account: own }] : parentCards
-})
+  if (own) cards.push({ label: sideLabel, name: couple[side].fullName, account: own })
+  return { title: `${sideLabel}측`, cards }
+}).filter((group) => group.cards.length)
 
 const bigButton =
   'inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-[19px] font-semibold active:scale-[0.98]'
@@ -161,11 +162,16 @@ export function ParentsPage() {
         </div>
       </section>
 
-      {cards.length ? (
-        <section className="mt-12 grid gap-4 px-5">
+      {sides.length ? (
+        <section className="mt-12 px-5">
           <h2 className="text-center text-[24px] font-bold">혼주 연락처 · 마음 전하실 곳</h2>
-          {cards.map((card) => (
-            <InfoCard card={card} key={`${card.label}-${card.name}`} />
+          {sides.map((group) => (
+            <div className="mt-10 grid gap-4" key={group.title}>
+              <h3 className="border-b-2 border-[#3b3226] pb-2 text-[26px] font-bold">{group.title}</h3>
+              {group.cards.map((card) => (
+                <InfoCard card={card} key={`${card.label}-${card.name}`} />
+              ))}
+            </div>
           ))}
         </section>
       ) : null}
