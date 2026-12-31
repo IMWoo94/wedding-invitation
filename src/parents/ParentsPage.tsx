@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import tossMotionLight from '../assets/icons/toss-motion-light.webp'
-import { invitation, type AccountEntry, type ContactPerson } from '../data/invitation'
+import { invitation, type AccountEntry } from '../data/invitation'
 import { copyTextToClipboard } from '../lib/clipboard'
 import { openTossTransfer } from '../lib/toss'
 
@@ -15,20 +15,22 @@ const photos = [...sorted.slice(17), ...sorted.slice(0, 17)]
 const { couple, event } = invitation
 const [year, month, day] = event.dateText.split('.').map(Number)
 
-type Parent = ContactPerson & { side: string; account?: AccountEntry }
+type Card = { label: string; name: string; phone?: string; account?: AccountEntry }
 
-// Parents only: the couple's own entries (relation 신랑/신부) are left out.
-const parents: Parent[] = (['groom', 'bride'] as const).flatMap((side) => {
+// Each side: the parents (phone + account), then the groom or bride (account only).
+const cards: Card[] = (['groom', 'bride'] as const).flatMap((side) => {
   const sideLabel = side === 'groom' ? '신랑' : '신부'
-  return invitation.contacts[side]
+  const accounts = invitation.accounts[side]
+  const parentCards = invitation.contacts[side]
     .filter((person) => person.relation !== sideLabel)
     .map((person) => ({
-      ...person,
-      side: `${sideLabel} 측`,
-      account: invitation.accounts[side].find(
-        (account) => account.relation === person.relation || account.holder === person.name,
-      ),
+      label: `${sideLabel} 측 ${person.relation}`,
+      name: person.name,
+      phone: person.phone,
+      account: accounts.find((account) => account.relation === person.relation || account.holder === person.name),
     }))
+  const own = accounts.find((account) => account.relation === sideLabel)
+  return own ? [...parentCards, { label: sideLabel, name: couple[side].fullName, account: own }] : parentCards
 })
 
 const bigButton =
@@ -77,9 +79,9 @@ function PhotoCarousel() {
   )
 }
 
-function ParentCard({ parent }: { parent: Parent }) {
+function InfoCard({ card }: { card: Card }) {
   const [copied, setCopied] = useState(false)
-  const { account } = parent
+  const { account } = card
 
   const copy = async () => {
     if (!account) return
@@ -94,15 +96,10 @@ function ParentCard({ parent }: { parent: Parent }) {
 
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm">
-      <p className="text-[18px] text-[#7a6f60]">
-        {parent.side} {parent.relation}
-      </p>
-      <p className="mt-1 text-[24px] font-bold">{parent.name}</p>
-      <a className={`${bigButton} mt-4 w-full bg-[#3b3226] text-white`} href={`tel:${parent.phone}`}>
-        ☎ 전화 {parent.phone}
-      </a>
+      <p className="text-[18px] text-[#7a6f60]">{card.label}</p>
+      <p className="mt-1 text-[24px] font-bold">{card.name}</p>
       {account ? (
-        <div className="mt-5 border-t border-[#ece5d8] pt-5">
+        <div className="mt-4">
           <p className="text-[18px]">
             {account.bank} · 예금주 {account.holder}
           </p>
@@ -124,6 +121,11 @@ function ParentCard({ parent }: { parent: Parent }) {
             ) : null}
           </div>
         </div>
+      ) : null}
+      {card.phone ? (
+        <a className={`${bigButton} mt-5 w-full bg-[#3b3226] text-white`} href={`tel:${card.phone}`}>
+          ☎ 전화 {card.phone}
+        </a>
       ) : null}
     </div>
   )
@@ -159,11 +161,11 @@ export function ParentsPage() {
         </div>
       </section>
 
-      {parents.length ? (
+      {cards.length ? (
         <section className="mt-12 grid gap-4 px-5">
           <h2 className="text-center text-[24px] font-bold">혼주 연락처 · 마음 전하실 곳</h2>
-          {parents.map((parent) => (
-            <ParentCard key={`${parent.side}-${parent.relation}-${parent.name}`} parent={parent} />
+          {cards.map((card) => (
+            <InfoCard card={card} key={`${card.label}-${card.name}`} />
           ))}
         </section>
       ) : null}
